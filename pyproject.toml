@@ -17,3 +17,6 @@ ams-recorder-ui = "ams_recorder.gui:main"
 
 [tool.setuptools.packages.find]
 include = ["ams_recorder*"]
+
+[tool.setuptools.package-data]
+ams_recorder = ["assets/*.ico", "assets/*.png"]

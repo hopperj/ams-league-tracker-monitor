@@ -1,5 +1,7 @@
 """Steam-linked recording with distinct ready, recording, and error indicators."""
 import argparse
+from base64 import b64encode
+from importlib.resources import files
 import json
 import logging
 from logging.handlers import RotatingFileHandler
@@ -62,6 +64,9 @@ class RecorderWindow:
         self.update_target = updates.native_target() if background_updates else None
         self.next_release_check = self.status.clock() + updates.CHECK_INTERVAL if self.update_target else None
         root.title("AMS League Recorder" + (" — DEMO" if demo else ""))
+        self.window_icon = tk.PhotoImage(master=root, data=b64encode(
+            files('ams_recorder').joinpath('assets').joinpath('favicon.png').read_bytes()))
+        root.iconphoto(True, self.window_icon)
         root.configure(background=PAPER)
         root.minsize(470, 590)
         root.geometry("540x640")

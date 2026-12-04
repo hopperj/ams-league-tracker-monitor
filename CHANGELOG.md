@@ -2,6 +2,10 @@
 
 Changes are listed newest first. Entries under Unreleased describe source changes that have not yet been published as a tagged download.
 
+## Unreleased
+
+- Use the webapp's track favicon for the recorder window, Windows executable, installed shortcuts and installer.
+
 ## 0.6.12
 
 - Simplify the recorder window by removing the Setup button, capture-mode label and colour legend. The driver name, live status and upload stats remain visible.

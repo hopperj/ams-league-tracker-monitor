@@ -13,7 +13,7 @@ if ($LASTEXITCODE -ne 0) { throw "Recorder tests failed." }
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller installation failed." }
 & .\.venv\Scripts\python.exe tools/windows_version.py build/windows-version.txt
 if ($LASTEXITCODE -ne 0) { throw "Windows version metadata generation failed." }
-& .\.venv\Scripts\python.exe -m PyInstaller --clean --noconfirm --onefile --windowed --noupx --version-file build/windows-version.txt --name $recorderName --paths . tools/launcher.py
+& .\.venv\Scripts\python.exe -m PyInstaller --clean --noconfirm --onefile --windowed --noupx --version-file build/windows-version.txt --icon ams_recorder/assets/favicon.ico --add-data "ams_recorder/assets/favicon.png:ams_recorder/assets" --name $recorderName --paths . tools/launcher.py
 if ($LASTEXITCODE -ne 0) { throw "The executable build failed." }
 & .\.venv\Scripts\python.exe tools/smoke_gui.py $executable
 if ($LASTEXITCODE -ne 0) { throw "The packaged recorder window failed its startup check." }

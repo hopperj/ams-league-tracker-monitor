@@ -29,6 +29,7 @@ SetupMutex=AMSLeagueRecorder.Setup
 CloseApplications=no
 RestartApplications=no
 UninstallDisplayIcon={app}\AMSLeagueRecorder.exe
+SetupIconFile=..\ams_recorder\assets\favicon.ico
 OutputDir=..\dist
 OutputBaseFilename=AMSLeagueRecorder-Setup-Windows-x64-Intel-AMD
 Compression=lzma2
