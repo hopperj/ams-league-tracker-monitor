@@ -365,7 +365,8 @@ class EngineTest(unittest.TestCase):
                 indicator = status.snapshot()
                 after_failure.append((indicator.color, indicator.title))
             if kind == 'uploaded': stop.set()
-        with patch('ams_recorder.engine.HEALTH_SECONDS', .05):
+        # Probe on the next uploader pass regardless of platform timer rounding.
+        with patch('ams_recorder.engine.HEALTH_SECONDS', 0):
             run(self.args, stop, progress)
         self.assertEqual(after_failure, [('red', 'Upload problem')])
 

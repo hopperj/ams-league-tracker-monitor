@@ -82,13 +82,17 @@ class UDPParticipantTest(unittest.TestCase):
         cache = ParticipantCache()
         stop = threading.Event()
         seen = threading.Event()
+        expected_packets = {*roster, timing}
+        received_packets = set()
         archived = []
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as reserved:
             reserved.bind(('127.0.0.1',0))
             port = reserved.getsockname()[1]
         def observe(data, address):
             cache.receive(data,address)
-            if data[10] == 3:
+            received_packets.add(data)
+            # Startup packet loss can deliver timing before the name roster.
+            if received_packets.issuperset(expected_packets):
                 seen.set()
         def unexpected_archive(*_):
             archived.append(True)
@@ -99,7 +103,7 @@ class UDPParticipantTest(unittest.TestCase):
             with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as sender:
                 deadline = time.monotonic()+2
                 while time.monotonic() < deadline and not seen.is_set():
-                    for packet in [*roster,timing]:
+                    for packet in [timing,*roster]:
                         sender.sendto(packet,('127.0.0.1',port))
                     seen.wait(.03)
             self.assertTrue(seen.is_set())
