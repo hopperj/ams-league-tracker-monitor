@@ -190,7 +190,7 @@ class RecorderWindow:
             self.join_error('Could not open AMS2 through Steam. Check that Steam and AMS2 are installed, then try again.')
 
     def show_join(self, join):
-        if not join['password']:
+        if join.get('lobby_id'):
             self.launch_join(join)
             return
         popup = self.tk.Toplevel(self.root)
@@ -203,34 +203,40 @@ class RecorderWindow:
         content.pack(fill='both', expand=True)
         self.tk.Label(content, text=join['name'], background=PAPER, foreground=INK,
                       font=(self.family, 12, 'bold'), wraplength=330, justify='left').pack(anchor='w')
-        self.tk.Label(content, text='Enter the lobby password to join in AMS2.', background=PAPER,
+        self.tk.Label(content, text='To join with AMS2 already running, open Multiplayer and search for '
+                      + join['name'] + '. The launch button below connects when AMS2 starts.', background=PAPER,
                       foreground=MUTED, wraplength=330, justify='left').pack(anchor='w', pady=(8, 12))
-        entry = self.ttk.Entry(content, show='*', width=32)
-        entry.pack(fill='x')
+        entry = None
+        if join['password']:
+            self.tk.Label(content, text='Lobby password', background=PAPER, foreground=INK).pack(anchor='w')
+            entry = self.ttk.Entry(content, show='*', width=32)
+            entry.pack(fill='x')
         self.join_password = entry
         actions = self.tk.Frame(content, background=PAPER)
         actions.pack(fill='x', pady=(14, 0))
 
         def dismiss():
-            entry.delete(0, 'end')
+            if entry:
+                entry.delete(0, 'end')
             self.join_dialog = None
             self.join_password = None
             popup.destroy()
 
         def submit(event=None):
-            password = entry.get()
-            if not password:
+            password = entry.get() if entry else ''
+            if entry and not password:
                 entry.focus_set()
                 return
             dismiss()
             self.launch_join(join, password)
 
         self.ttk.Button(actions, text='Cancel', command=dismiss).pack(side='left')
-        self.ttk.Button(actions, text='Join server', style='Start.TButton', command=submit).pack(side='right')
+        self.ttk.Button(actions, text='Launch and join', style='Start.TButton', command=submit).pack(side='right')
         popup.protocol('WM_DELETE_WINDOW', dismiss)
         popup.bind('<Escape>', lambda event: dismiss())
-        entry.bind('<Return>', submit)
-        popup.after_idle(entry.focus_set)
+        if entry:
+            entry.bind('<Return>', submit)
+            popup.after_idle(entry.focus_set)
 
     def startup(self):
         if self.worker or self.closing or self.update_thread:return

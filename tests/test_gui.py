@@ -85,7 +85,8 @@ class WindowTest(unittest.TestCase):
     def test_join_lookup_and_launch_keep_recording_and_the_window_running(self):
         self.window.auto_link_attempted = True
         requested, release = threading.Event(), threading.Event()
-        join = dict(name='Current lobby', address='198.51.100.21:27015', password=False)
+        join = dict(name='Current lobby', address='198.51.100.21:27015', password=False,
+                    lobby_id='109775241234567891')
 
         def lookup(server):
             self.assertEqual(server, 'http://127.0.0.1:8787')
@@ -115,7 +116,7 @@ class WindowTest(unittest.TestCase):
             finally:release.set()
             self.window.join_thread.join(timeout=3)
             self.window.poll()
-            browser.assert_called_once_with('steam://run/1066890//-connect%20198.51.100.21%3A27015')
+            browser.assert_called_once_with('steam://joinlobby/1066890/109775241234567891')
             self.assertEqual(str(self.window.join_button.cget('state')), 'normal')
             self.assertTrue(self.window.worker.is_alive())
 
@@ -133,6 +134,7 @@ class WindowTest(unittest.TestCase):
             actions.winfo_children()[0].invoke()
             self.assertIsNone(self.window.join_dialog)
             self.assertIsNone(self.window.join_password)
+
             browser.assert_not_called()
             self.window.join_button.invoke()
             self.window.join_thread.join(timeout=3)
@@ -148,6 +150,20 @@ class WindowTest(unittest.TestCase):
             self.assertIsNone(self.window.join_dialog)
             self.assertIsNone(self.window.join_password)
             self.assertEqual(self.window.config_path.read_bytes(), original)
+
+    def test_public_lobby_without_id_explains_how_to_join_an_already_running_game(self):
+        join=dict(name='Current lobby',address='198.51.100.21:27015',password=False)
+        with patch('ams_recorder.gui.webbrowser.open',return_value=True) as browser:
+            self.window.show_join(join)
+            self.assertIsNone(self.window.join_password)
+            content=self.window.join_dialog.winfo_children()[0]
+            text=' '.join(str(widget.cget('text')) for widget in content.winfo_children()
+                          if widget.winfo_class()=='Label')
+            self.assertIn('AMS2 already running',text)
+            self.assertIn('Current lobby',text)
+            browser.assert_not_called()
+            content.winfo_children()[-1].winfo_children()[-1].invoke()
+            browser.assert_called_once_with('steam://run/1066890//-connect%20198.51.100.21%3A27015')
 
     def test_join_failures_are_separate_from_capture_health_and_can_retry(self):
         with patch('ams_recorder.gui.current_server', side_effect=OSError('Offline')), \

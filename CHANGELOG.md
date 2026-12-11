@@ -2,8 +2,10 @@
 
 Changes are listed newest first. Entries under Unreleased describe source changes that have not yet been published as a tagged download.
 
-## Unreleased
+## 0.6.13
 
+- Join active AMS2 lobbies through Steam when the webapp supplies a current lobby ID. Explain how to join from Multiplayer when the server does not expose an ID.
+- Stabilize transport health checks across Windows timer resolutions.
 - Use the webapp's track favicon for the recorder window, Windows executable, installed shortcuts and installer.
 
 ## 0.6.12

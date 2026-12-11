@@ -20,14 +20,21 @@ def connection(value):
             or int(address.rsplit(':', 1)[1]) > 65535 or type(value.get('password')) is not bool):
         raise JoinError('The webapp returned invalid dedicated server connection details.')
     name = value.get('name')
-    return dict(name=name[:200] if isinstance(name, str) and name else 'Dedicated server',
-                address=address, password=value['password'])
+    result = dict(name=name[:200] if isinstance(name, str) and name else 'Dedicated server',
+                  address=address, password=value['password'])
+    lobby = value.get('lobby_id')
+    if lobby is not None:
+        if (not isinstance(lobby, str) or not re.fullmatch(r'[1-9][0-9]{0,19}', lobby)
+                or int(lobby) >= 2**64):
+            raise JoinError('The webapp returned an invalid Steam lobby ID.')
+        result['lobby_id'] = lobby
+    return result
 
 
 def current_server(server):
     # Validate the configured origin, but never send the recorder's upload credential.
     origin = Transport(canonical_server(server), '').server
-    request = Request(origin + '/api/public/me', headers={
+    request = Request(origin + '/api/public/me?join=1', headers={
         'Accept': 'application/json', 'Cache-Control': 'no-cache',
         'User-Agent': 'AMSLeagueRecorder/' + __version__})
     with urlopen(request, timeout=5) as response:
@@ -40,6 +47,8 @@ def current_server(server):
 
 def steam_url(join, password=''):
     join = connection(join)
+    if join.get('lobby_id'):
+        return 'steam://joinlobby/1066890/' + join['lobby_id']
     parameters = '-connect ' + join['address']
     if join['password']:
         if not password:
